@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextShare - Instant Text Sharing</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --dark-light: #334155;
+            --gray: #64748b;
+            --gray-light: #cbd5e1;
+            --gray-lighter: #f1f5f9;
+            --white: #ffffff;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 25%, #334155 50%, #1e293b 75%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            animation: float-bg 20s ease-in-out infinite;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(139, 92, 246, 0.03) 50px,
+                    rgba(139, 92, 246, 0.03) 51px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(59, 130, 246, 0.03) 50px,
+                    rgba(59, 130, 246, 0.03) 51px
+                );
+            animation: moveGrid 30s linear infinite;
+        }
+
+        @keyframes float-bg {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(139, 92, 246, 0.1),
+                0 0 100px rgba(139, 92, 246, 0.2);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(20px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 30% 50%, rgba(139, 92, 246, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 70% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%);
+            animation: pulse 6s ease-in-out infinite;
+        }
+
+        .header::after {
+            content: '⚡';
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.05;
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%) rotate(-15deg);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .logo {
+            font-size: 2.8em;
+            margin-bottom: 8px;
+            animation: float 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.5));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .logo-character {
+            font-size: 1.2em;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .logo-character:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .logo-character:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .logo-character:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.1); }
+        }
+
+        .logo::before {
+            content: '⚡';
+            position: absolute;
+            left: -50px;
+            font-size: 0.6em;
+            opacity: 0.7;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+
+        .logo::after {
+            content: '✨';
+            position: absolute;
+            right: -50px;
+            font-size: 0.6em;
+            opacity: 0.7;
+            animation: sparkle 2s ease-in-out infinite 1s;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.7; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+        }
+
+        .anime-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(99, 102, 241, 0.9));
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: white;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+            animation: float 4s ease-in-out infinite;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .anime-decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .anime-icon {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.15;
+            animation: drift 15s ease-in-out infinite;
+        }
+
+        .anime-icon:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            animation-duration: 12s;
+        }
+
+        .anime-icon:nth-child(2) {
+            top: 20%;
+            right: 8%;
+            animation-duration: 15s;
+            animation-delay: 2s;
+        }
+
+        .anime-icon:nth-child(3) {
+            bottom: 15%;
+            left: 10%;
+            animation-duration: 18s;
+            animation-delay: 4s;
+        }
+
+        .anime-icon:nth-child(4) {
+            bottom: 25%;
+            right: 5%;
+            animation-duration: 14s;
+            animation-delay: 1s;
+        }
+
+        @keyframes drift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, -20px) rotate(5deg); }
+            50% { transform: translate(-10px, 10px) rotate(-3deg); }
+            75% { transform: translate(15px, 15px) rotate(3deg); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: var(--white);
+            font-size: 1.9em;
+            font-weight: 700;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 0.95em;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-style: italic;
+        }
+
+        .connection-status.connected {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .connection-status.disconnected {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: blink 1.5s infinite;
+        }
+
+        .connected .status-dot {
+            background: var(--success);
+        }
+
+        .disconnected .status-dot {
+            background: var(--error);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .tab {
+            padding: 16px 24px;
+            background: var(--gray-lighter);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: var(--white);
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .tab-icon {
+            font-size: 20px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 280px;
+            padding: 18px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'Inter', monospace;
+            resize: vertical;
+            transition: all 0.3s ease;
+            background: var(--white);
+            line-height: 1.7;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--gray-light);
+            border-radius: 12px;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: var(--white);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.5);
+        }
+
+        .btn:disabled {
+            background: var(--gray-light);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--gray-lighter);
+            border-top: 4px solid #8b5cf6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 24px;
+            border-radius: 16px;
+            display: none;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 2px solid #6ee7b7;
+            color: #065f46;
+            display: block;
+        }
+
+        .result.error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border: 2px solid #fca5a5;
+            color: #991b1b;
+            display: block;
+        }
+
+        .code-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .code-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #065f46;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        .code {
+            font-size: 38px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 10px;
+            margin: 16px 0;
+            font-family: 'Courier New', monospace;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .code::before {
+            content: '⚡';
+            position: absolute;
+            left: -30px;
+            font-size: 0.5em;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .code::after {
+            content: '✨';
+            position: absolute;
+            right: -30px;
+            font-size: 0.5em;
+            background: linear-gradient(135deg, #6366f1, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pulse 2s ease-in-out infinite 1s;
+        }
+
+        .retrieved-text {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #6ee7b7;
+            margin-top: 20px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.6;
+            color: var(--dark);
+        }
+
+        .info {
+            text-align: center;
+            color: #059669;
+            font-size: 13px;
+            margin-top: 12px;
+            font-weight: 500;
+            font-style: italic;
+        }
+
+        .footer {
+            background: var(--gray-lighter);
+            padding: 20px;
+            text-align: center;
+            color: var(--gray);
+            font-size: 13px;
+            border-top: 1px solid var(--gray-light);
+            font-style: italic;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .footer-link {
+            color: #8b5cf6;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #6366f1;
+        }
+
+        /* Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-lighter);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .logo {
+                font-size: 2.2em;
+            }
+
+            .anime-badge {
+                font-size: 0.65em;
+                padding: 6px 12px;
+            }
+
+            .anime-icon {
+                font-size: 30px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .code {
+                font-size: 32px;
+                letter-spacing: 6px;
+            }
+
+            .tabs {
+                grid-template-columns: 1fr;
+            }
+
+            textarea {
+                min-height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="anime-badge">🔥 ANIME POWERED</div>
+            <div class="anime-decorations">
+                <div class="anime-icon">🍥</div>
+                <div class="anime-icon">🗡️</div>
+                <div class="anime-icon">🍖</div>
+                <div class="anime-icon">⚔️</div>
+            </div>
+            <div class="logo">
+                <span class="logo-character" title="Naruto">🍥</span>
+                <span class="logo-character" title="Luffy">👒</span>
+                <span class="logo-character" title="Zoro">⚔️</span>
+            </div>
+            <h1>TextShare</h1>
+            <p class="subtitle">Share text instantly across devices with secure codes</p>
+        </div>
+
+        <div class="content">
+            <div id="connectionStatus" class="connection-status disconnected">
+                <span class="status-dot"></span>
+                <span>Checking connection...</span>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('share')">
+                    <span class="tab-icon">📤</span>
+                    <span>Share Text</span>
+                </button>
+                <button class="tab" onclick="switchTab('retrieve')">
+                    <span class="tab-icon">📥</span>
+                    <span>Retrieve Text</span>
+                </button>
+            </div>
+
+            <!-- Share Tab -->
+            <div id="share-tab" class="tab-content active">
+                <div class="form-group">
+                    <label class="form-label">Enter your text below</label>
+                    <textarea id="shareText" placeholder="Paste or type your text here..."></textarea>
+                </div>
+                <button id="shareBtn" class="btn btn-primary" onclick="shareText()">
+                    <span>🔐</span>
+                    <span>Generate Secure Code</span>
+                </button>
+                
+                <div class="loader" id="shareLoader">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px; color: var(--gray); font-size: 14px;">Generating code...</p>
+                </div>
+
+                <div id="shareResult" class="result"></div>
+            </div>
+
+            <!-- Retrieve Tab -->
+            <div id="retrieve-tab" class="tab-content">
+                <div class="form-group">
+                    <label class="form-label">Enter 6-digit code</label>
+                    <input type="text" id="retrieveCode" placeholder="ABC123" maxlength="6">
+                </div>
+                <button id="retrieveBtn" class="btn btn-primary" onclick="retrieveText()">
+                    <span>🔓</span>
+                    <span>Retrieve Text</span>
+                </button>
+                
+                <div class="loader" id="retrieveLoader">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px; color: var(--gray); font-size: 14px;">Retrieving text...</p>
+                </div>
+
+                <div id="retrieveResult" class="result"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🔒 <em>Your text is encrypted and auto-expires after 24 hours for enhanced security</em></p>
+            <div class="footer-links">
+                <a href="#" class="footer-link">Crafted By Biplab</a>
+                <!-- <a href="#" class="footer-link">Privacy Policy</a>
+                <a href="#" class="footer-link">Support</a> -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let serverConnected = false;
+
+        async function checkConnection() {
+            const statusDiv = document.getElementById('connectionStatus');
+            try {
+                const response = await fetch(`${API_URL}/stats`);
+                if (response.ok) {
+                    statusDiv.className = 'connection-status connected';
+                    statusDiv.innerHTML = '<span class="status-dot"></span><span>Connected to server</span>';
+                    serverConnected = true;
+                    document.getElementById('shareBtn').disabled = false;
+                    document.getElementById('retrieveBtn').disabled = false;
+                } else {
+                    throw new Error('Server not responding');
+                }
+            } catch (error) {
+                statusDiv.className = 'connection-status disconnected';
+                statusDiv.innerHTML = '<span class="status-dot"></span><span>Server offline - Please start the backend</span>';
+                serverConnected = false;
+                document.getElementById('shareBtn').disabled = true;
+                document.getElementById('retrieveBtn').disabled = true;
+            }
+        }
+
+        checkConnection();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.closest('.tab').classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            document.getElementById('shareResult').style.display = 'none';
+            document.getElementById('retrieveResult').style.display = 'none';
+        }
+
+        async function shareText() {
+            const text = document.getElementById('shareText').value.trim();
+            const resultDiv = document.getElementById('shareResult');
+            const loader = document.getElementById('shareLoader');
+            
+            if (!serverConnected) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>❌ Connection Error</strong><br>Server not connected. Please start the backend server.';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            if (!text) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>❌ Empty Text</strong><br>Please enter some text to share';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            loader.classList.add('active');
+            resultDiv.style.display = 'none';
+            document.getElementById('shareBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/share`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        expiry_hours: 24
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to share text');
+                }
+
+                const data = await response.json();
+                console.log('Received data:', data);
+
+                resultDiv.className = 'result success';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <div class="code-display">
+                        <p class="code-label">✅ Your secure code is ready</p>
+                        <div class="code" id="generatedCode">${data.code}</div>
+                        <button class="btn btn-success" onclick="copyCode('${data.code}')">
+                            <span>📋</span>
+                            <span>Copy Code to Clipboard</span>
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteCode('${data.code}')" style="margin-top: 10px;">
+                            <span>🗑️</span>
+                            <span>Delete This Code</span>
+                        </button>
+                        <p class="info">Share this code to grant access to your text</p>
+                        <p class="info">Valid until: ${data.expiry}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Share error:', error);
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<strong>❌ Error</strong><br>${error.message}`;
+            } finally {
+                loader.classList.remove('active');
+                document.getElementById('shareBtn').disabled = false;
+            }
+        }
+
+        async function retrieveText() {
+            const code = document.getElementById('retrieveCode').value.trim().toUpperCase();
+            const resultDiv = document.getElementById('retrieveResult');
+            const loader = document.getElementById('retrieveLoader');
+            
+            if (!serverConnected) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>❌ Connection Error</strong><br>Server not connected. Please start the backend server.';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            if (!code) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>❌ Missing Code</strong><br>Please enter a code';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            if (code.length !== 6) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '<strong>❌ Invalid Code</strong><br>Code must be exactly 6 characters';
+                resultDiv.style.display = 'block';
+                return;
+            }
+
+            loader.classList.add('active');
+            resultDiv.style.display = 'none';
+            document.getElementById('retrieveBtn').disabled = true;
+
+            try {
+                const response = await fetch(`${API_URL}/retrieve/${code}`);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to retrieve text');
+                }
+
+                const data = await response.json();
+                console.log('Retrieved data:', data);
+
+                resultDiv.className = 'result success';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <p class="code-label">✅ Text retrieved successfully</p>
+                    <div class="retrieved-text" id="retrievedText">${escapeHtml(data.text)}</div>
+                    <button class="btn btn-success" onclick="copyRetrievedText()">
+                        <span>📋</span>
+                        <span>Copy Text to Clipboard</span>
+                    </button>
+                    <p class="info">Valid until: ${data.expiry}</p>
+                `;
+            } catch (error) {
+                console.error('Retrieve error:', error);
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<strong>❌ ${error.message}</strong><br>The code may be invalid or expired`;
+            } finally {
+                loader.classList.remove('active');
+                document.getElementById('retrieveBtn').disabled = false;
+            }
+        }
+
+        function copyCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                const btn = event.target.closest('button');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span><span>Copied to Clipboard!</span>';
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                }, 2000);
+            }).catch(() => {
+                alert('Code: ' + code);
+            });
+        }
+
+        function copyRetrievedText() {
+            const text = document.getElementById('retrievedText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target.closest('button');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span><span>Copied to Clipboard!</span>';
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                }, 2000);
+            }).catch(() => {
+                alert('Text copied!');
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function deleteCode(code) {
+            if (!confirm(`Are you sure you want to delete code ${code}? This action cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/delete/${code}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to delete code');
+                }
+
+                const resultDiv = document.getElementById('shareResult');
+                resultDiv.className = 'result success';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <p class="code-label">✅ Code deleted successfully</p>
+                    <p class="info">The code ${code} has been permanently deleted and can no longer be used to retrieve text.</p>
+                `;
+
+                // Clear the textarea
+                document.getElementById('shareText').value = '';
+
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        document.getElementById('retrieveCode').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                retrieveText();
+            }
+        });
+
+        setInterval(() => {
+            if (!serverConnected) {
+                checkConnection();
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
